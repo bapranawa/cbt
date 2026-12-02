@@ -128,7 +128,6 @@
       margin-top: 2px;
     }
 
-    /* Kontrol urutan */
     .controls {
       display: none;
       align-items: center;
@@ -208,6 +207,20 @@
   <script>
     const defaultLinks = [
       {
+        id: 'editor-soal',
+        title: 'Editor Soal',
+        desc: 'Buat dan kelola bank soal',
+        icon: '⚙️',
+        url: 'https://ujiankaretu.blogspot.com/2026/09/editor-soal.html'
+      },
+      {
+        id: 'panel-guru',
+        title: 'Panel Guru',
+        desc: 'Kontrol dan pemantauan ujian',
+        icon: '👨‍🏫',
+        url: 'https://ujiankaretu.blogspot.com/2026/09/panel-guru.html'
+      },
+      {
         id: 'login',
         title: 'Login Siswa',
         desc: 'Halaman masuk pengerjaan ujian',
@@ -227,24 +240,10 @@
         desc: 'Rekap dan analisis butir jawaban',
         icon: '📊',
         url: 'https://ujiankaretu.blogspot.com/2026/11/analisis-jawaban.html'
-      },
-      {
-        id: 'panel-guru',
-        title: 'Panel Guru',
-        desc: 'Kontrol dan pemantauan ujian',
-        icon: '👨‍🏫',
-        url: 'https://ujiankaretu.blogspot.com/2026/09/panel-guru.html'
-      },
-      {
-        id: 'editor-soal',
-        title: 'Editor Soal',
-        desc: 'Buat dan kelola bank soal',
-        icon: '⚙️',
-        url: 'https://ujiankaretu.blogspot.com/2026/09/editor-soal.html'
       }
     ];
 
-    const STORAGE_KEY = 'portal_ujian_order_v1';
+    const STORAGE_KEY = 'portal_ujian_order_v2';
     let links = loadLinks();
     let isEditMode = false;
 
@@ -256,7 +255,6 @@
         const ordered = orderIds
           .map(id => defaultLinks.find(item => item.id === id))
           .filter(Boolean);
-        // Tambahkan item baru jika ada yang belum masuk di storage
         defaultLinks.forEach(item => {
           if (!ordered.some(o => o.id === item.id)) ordered.push(item);
         });
@@ -281,7 +279,7 @@
         div.dataset.index = index;
 
         div.innerHTML = `
-          <a href="${item.url}" class="portal-link">
+          <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="portal-link">
             <div class="icon">${item.icon}</div>
             <div class="info">
               <span class="title">${item.title}</span>
@@ -329,7 +327,6 @@
       render();
     }
 
-    // Drag & Drop untuk Desktop
     let dragStartIndex;
 
     function addDragEvents(el) {
