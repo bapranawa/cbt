@@ -1,474 +1,363 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b1120">
-<title>CBT Portal</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  :root {
-    --bg-1: #0b1120;
-    --bg-2: #1e1b4b;
-    --card: rgba(255,255,255,0.045);
-    --card-hover: rgba(255,255,255,0.08);
-    --card-active: rgba(255,255,255,0.11);
-    --border: rgba(255,255,255,0.08);
-    --border-hover: rgba(255,255,255,0.18);
-    --text: #f1f5f9;
-    --text-soft: #94a3b8;
-    --text-dim: #64748b;
-    --accent: #6366f1;
-    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', sans-serif;
-    --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
-  }
-  html, body { height: 100%; }
-  body {
-    font-family: var(--font);
-    background: radial-gradient(ellipse at top, var(--bg-2), var(--bg-1) 60%);
-    background-attachment: fixed;
-    color: var(--text);
-    min-height: 100vh;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    padding:
-      env(safe-area-inset-top)
-      env(safe-area-inset-right)
-      env(safe-area-inset-bottom)
-      env(safe-area-inset-left);
-  }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Ujian</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --border: #e2e8f0;
+    }
 
-  /* ── Topbar ── */
-  .topbar {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 16px 20px 8px;
-    max-width: 1200px; width: 100%; margin: 0 auto;
-  }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .brand-icon {
-    width: 44px; height: 44px; border-radius: 12px;
-    background: linear-gradient(135deg, #6366f1, #a855f7);
-    display: grid; place-items: center; font-size: 22px;
-    box-shadow: 0 8px 24px rgba(99,102,241,0.35);
-  }
-  .brand-title { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
-  .brand-sub { font-size: 11.5px; color: var(--text-soft); margin-top: 1px; }
-  .icon-btn {
-    width: 44px; height: 44px; border-radius: 12px;
-    background: var(--card); border: 1px solid var(--border);
-    color: var(--text); font-size: 19px;
-    display: grid; place-items: center; cursor: pointer;
-    transition: background .2s, border-color .2s, transform .1s;
-    font-family: inherit;
-  }
-  .icon-btn:hover { background: var(--card-hover); border-color: var(--border-hover); }
-  .icon-btn:active { transform: scale(.94); }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
 
-  /* ── Banner peringatan ── */
-  .url-banner {
-    max-width: 1200px; margin: 0 20px 12px;
-    padding: 12px 16px;
-    background: rgba(239,68,68,.12);
-    border: 1px solid rgba(239,68,68,.32);
-    border-radius: 12px;
-    color: #fca5a5; font-size: 13px;
-    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  }
-  .url-banner[hidden] { display: none; }
-  .url-banner button {
-    background: #ef4444; color: #fff; border: 0;
-    padding: 7px 14px; border-radius: 8px;
-    font-size: 12.5px; font-weight: 600; cursor: pointer;
-    margin-left: auto; font-family: inherit;
-  }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 20px 16px;
+      display: flex;
+      justify-content: center;
+    }
 
-  /* ── Grid Menu ── */
-  .menu-grid {
-    flex: 1;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 12px;
-    padding: 8px 20px 20px;
-    max-width: 1200px; width: 100%;
-    margin: 0 auto; align-content: start;
-  }
+    .container {
+      width: 100%;
+      max-width: 480px;
+    }
 
-  /* ── Kartu ── */
-  .card {
-    position: relative;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 16px 14px;
-    min-height: 118px;
-    display: flex; flex-direction: column; gap: 6px;
-    cursor: pointer; text-align: left;
-    color: var(--text); font-family: inherit;
-    overflow: hidden;
-    transition: transform .15s, background .2s, border-color .2s;
-    animation: cardIn .4s ease backwards;
-  }
-  .card::after {
-    content: ''; position: absolute; inset: 0;
-    background: radial-gradient(circle at top right, var(--glow, transparent), transparent 65%);
-    opacity: .6; pointer-events: none;
-  }
-  .card:hover { background: var(--card-hover); border-color: var(--border-hover); transform: translateY(-2px); }
-  .card:active { transform: scale(.98); }
-  .card-icon {
-    width: 42px; height: 42px; border-radius: 11px;
-    display: grid; place-items: center; font-size: 21px;
-    margin-bottom: 4px;
-  }
-  .card-title { font-size: 14.5px; font-weight: 700; letter-spacing: -0.2px; }
-  .card-sub { font-size: 11.5px; color: var(--text-soft); line-height: 1.35; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
 
-  @keyframes cardIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
 
-  /* ── HP ── */
-  @media (max-width: 420px) {
-    .menu-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 4px 14px 20px; }
-    .topbar { padding: 14px 16px 8px; }
-    .url-banner { margin: 0 14px 10px; padding: 11px 13px; }
-    .card { min-height: 112px; padding: 14px 12px; }
-    .card-title { font-size: 13.5px; }
-  }
+    .btn-mode {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
 
-  /* ── Footer ── */
-  .footer {
-    text-align: center;
-    padding: 10px 20px calc(14px + env(safe-area-inset-bottom));
-    font-size: 11px; color: var(--text-dim);
-    border-top: 1px solid var(--border);
-    max-width: 1200px; width: 100%; margin: 0 auto;
-    word-break: break-all;
-  }
-  .footer code { font-family: var(--mono); font-size: 10.5px; }
+    .btn-mode.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
 
-  /* ── Modal ── */
-  .modal-backdrop {
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,.62);
-    backdrop-filter: blur(6px);
-    display: grid; place-items: center;
-    padding: 20px; z-index: 100;
-    animation: fadeIn .2s ease;
-  }
-  .modal-backdrop[hidden] { display: none; }
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .portal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
 
-  .modal {
-    background: #111827;
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    width: 100%; max-width: 480px;
-    max-height: 88vh; overflow: auto;
-    animation: modalIn .25s ease;
-    box-shadow: 0 24px 60px rgba(0,0,0,.5);
-  }
-  @keyframes modalIn {
-    from { opacity: 0; transform: translateY(12px) scale(.98); }
-    to   { opacity: 1; transform: translateY(0) scale(1); }
-  }
-  .modal-head {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 16px 20px; border-bottom: 1px solid var(--border);
-    position: sticky; top: 0; background: #111827; z-index: 1;
-  }
-  .modal-head h2 { font-size: 16px; font-weight: 700; }
-  .modal-body { padding: 20px; }
-  .field-label {
-    display: block; font-size: 12.5px; font-weight: 600;
-    color: var(--text-soft); margin-bottom: 8px;
-  }
-  .field {
-    width: 100%;
-    padding: 12px 14px;
-    background: rgba(0,0,0,.3);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    color: var(--text);
-    font-family: var(--mono);
-    font-size: 12.5px;
-    transition: border-color .2s, box-shadow .2s;
-  }
-  .field:focus {
-    outline: none; border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(99,102,241,.22);
-  }
-  .hint {
-    font-size: 11.5px; color: var(--text-dim);
-    margin-top: 10px; line-height: 1.5;
-  }
-  .hint code {
-    background: rgba(255,255,255,.08);
-    padding: 1px 5px; border-radius: 4px;
-    font-family: var(--mono); font-size: 10.5px;
-  }
-  .modal-actions { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
-  .modal-actions .btn { flex: 1; min-width: 100px; }
-  .btn {
-    padding: 11px 16px; border-radius: 10px;
-    border: 1px solid var(--border);
-    background: transparent; color: var(--text);
-    font-family: inherit; font-size: 13.5px; font-weight: 600;
-    cursor: pointer; transition: background .2s, filter .2s;
-  }
-  .btn:hover { background: var(--card-hover); }
-  .btn:active { transform: scale(.98); }
-  .btn-primary {
-    background: linear-gradient(135deg, #6366f1, #8b5cf6);
-    border-color: transparent; color: #fff;
-  }
-  .btn-primary:hover { filter: brightness(1.12); background: linear-gradient(135deg, #6366f1, #8b5cf6); }
-  .btn-ghost { color: var(--text-soft); }
-  .btn-danger { color: #fca5a5; }
+    .portal-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
 
-  /* ── Toast ── */
-  .toast {
-    position: fixed;
-    bottom: calc(24px + env(safe-area-inset-bottom));
-    left: 50%;
-    transform: translateX(-50%) translateY(20px);
-    background: #1e293b;
-    border: 1px solid var(--border);
-    padding: 12px 18px; border-radius: 10px;
-    font-size: 13px; font-weight: 500;
-    opacity: 0; pointer-events: none;
-    transition: opacity .25s, transform .25s;
-    z-index: 200; max-width: 90vw; text-align: center;
-    box-shadow: 0 12px 32px rgba(0,0,0,.4);
-  }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-</style>
+    .portal-item.dragging {
+      opacity: 0.5;
+      border: 1px dashed var(--primary);
+    }
+
+    .portal-link {
+      flex: 1;
+      padding: 16px;
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .portal-link:active {
+      opacity: 0.7;
+    }
+
+    .icon {
+      font-size: 1.4rem;
+      width: 36px;
+      height: 36px;
+      background: #eff6ff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .title {
+      font-weight: 600;
+      font-size: 1rem;
+      text-transform: capitalize;
+    }
+
+    .desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Kontrol urutan */
+    .controls {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding-right: 12px;
+    }
+
+    .edit-mode .controls {
+      display: flex;
+    }
+
+    .edit-mode .portal-link {
+      pointer-events: none;
+    }
+
+    .btn-move {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      width: 32px;
+      height: 32px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+    }
+
+    .btn-move:active {
+      background: var(--border);
+    }
+
+    .drag-handle {
+      cursor: grab;
+      padding: 4px;
+      color: var(--muted);
+      font-size: 1.1rem;
+      user-select: none;
+    }
+
+    .reset-wrap {
+      display: none;
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    .edit-mode + .reset-wrap {
+      display: block;
+    }
+
+    .btn-reset {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  </style>
 </head>
 <body>
 
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-icon">🎓</div>
-      <div>
-        <div class="brand-title">CBT Portal</div>
-        <div class="brand-sub">Sistem Ujian Online</div>
-      </div>
-    </div>
-    <button class="icon-btn" id="btn-settings" aria-label="Pengaturan">⚙️</button>
-  </header>
+  <div class="container">
+    <header>
+      <h1>Portal Ujian</h1>
+      <button id="toggleEdit" class="btn-mode" onclick="toggleEditMode()">Atur Urutan</button>
+    </header>
 
-  <div class="url-banner" id="url-banner" hidden>
-    <span>⚠️ URL deployment belum diatur.</span>
-    <button id="btn-set-url">Atur sekarang</button>
-  </div>
+    <div id="portalList" class="portal-list"></div>
 
-  <main class="menu-grid" id="menu-grid" aria-label="Menu Utama"></main>
-
-  <footer class="footer">
-    <span id="footer-url">URL: belum diatur</span>
-  </footer>
-
-  <!-- Modal Pengaturan -->
-  <div class="modal-backdrop" id="modal" hidden>
-    <div class="modal" role="dialog" aria-modal="true">
-      <div class="modal-head">
-        <h2>⚙️ Pengaturan URL</h2>
-        <button class="icon-btn" id="btn-close-modal" aria-label="Tutup">✕</button>
-      </div>
-      <div class="modal-body">
-        <label class="field-label" for="input-url">URL Deployment Apps Script</label>
-        <input
-          type="text" id="input-url" class="field"
-          placeholder="https://script.google.com/macros/s/.../exec"
-          autocomplete="off" spellcheck="false" autocapitalize="off">
-        <p class="hint">
-          Tempel URL Web App hasil deploy. Jika ada update, cukup ganti bagian <code>/exec</code> — perubahan langsung tersimpan di perangkat ini.
-        </p>
-        <div class="modal-actions">
-          <button class="btn btn-ghost" id="btn-open-test">↗ Buka Uji</button>
-          <button class="btn btn-danger" id="btn-clear">Hapus</button>
-          <button class="btn btn-primary" id="btn-save">💾 Simpan</button>
-        </div>
-      </div>
+    <div class="reset-wrap">
+      <button class="btn-reset" onclick="resetOrder()">Kembalikan urutan awal</button>
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <script>
+    const defaultLinks = [
+      {
+        id: 'login',
+        title: 'Login Siswa',
+        desc: 'Halaman masuk pengerjaan ujian',
+        icon: '📝',
+        url: 'https://ujiankaretu.blogspot.com/2026/07/ujian-pg-i-u.html'
+      },
+      {
+        id: 'cek-nilai',
+        title: 'Cek Nilai',
+        desc: 'Pengumuman hasil nilai siswa',
+        icon: '🏆',
+        url: 'https://ujiankaretu.blogspot.com/2026/09/pengumuman-nilai.html'
+      },
+      {
+        id: 'analisis',
+        title: 'Analisis Jawaban Siswa',
+        desc: 'Rekap dan analisis butir jawaban',
+        icon: '📊',
+        url: 'https://ujiankaretu.blogspot.com/2026/11/analisis-jawaban.html'
+      },
+      {
+        id: 'panel-guru',
+        title: 'Panel Guru',
+        desc: 'Kontrol dan pemantauan ujian',
+        icon: '👨‍🏫',
+        url: 'https://ujiankaretu.blogspot.com/2026/09/panel-guru.html'
+      },
+      {
+        id: 'editor-soal',
+        title: 'Editor Soal',
+        desc: 'Buat dan kelola bank soal',
+        icon: '⚙️',
+        url: 'https://ujiankaretu.blogspot.com/2026/09/editor-soal.html'
+      }
+    ];
 
-<script>
-(function () {
-  'use strict';
+    const STORAGE_KEY = 'portal_ujian_order_v1';
+    let links = loadLinks();
+    let isEditMode = false;
 
-  /* ─── KONFIGURASI ────────────────────────────────────────────── */
-  const LS_KEY = 'cbt_portal_base_url';
-
-  // ★ EDIT MENU DI SINI kalau routing aplikasimu beda
-  //   param: nilai untuk ?page=xxx  (kosongkan '' untuk buka root)
-  const MENU = [
-    { icon: '🔐', title: 'Login CBT',     sub: 'Masuk ujian siswa',    color: '#3b82f6', param: '' },
-    { icon: '👨‍🏫', title: 'Panel Guru',    sub: 'Kelola ujian & nilai', color: '#8b5cf6', param: 'guru' },
-    { icon: '✏️', title: 'Editor Soal',   sub: 'Buat & edit soal',     color: '#a855f7', param: 'editor2' },
-    { icon: '📊', title: 'Cek Nilai',     sub: 'Lihat hasil ujian',    color: '#22c55e', param: 'ceknilai' },
-    { icon: '📈', title: 'Analisis',      sub: 'Statistik & rekap',    color: '#f59e0b', param: 'analisis' },
-    { icon: '🖨️', title: 'Cetak Soal',    sub: 'Print / PDF soal',     color: '#ec4899', param: 'print' },
-    { icon: '🖼️', title: 'Galeri Gambar', sub: 'Kelola gambar soal',   color: '#06b6d4', param: 'galeri' },
-    { icon: '📦', title: 'Unduh Paket',   sub: 'Export data mapel',    color: '#14b8a6', param: 'unduh' },
-  ];
-  /* ────────────────────────────────────────────────────────────── */
-
-  const $ = (id) => document.getElementById(id);
-  const grid      = $('menu-grid');
-  const banner    = $('url-banner');
-  const modal     = $('modal');
-  const inputUrl  = $('input-url');
-  const footerUrl = $('footer-url');
-  const toastEl   = $('toast');
-  let toastTimer = null;
-
-  /* ─── URL helpers ─── */
-  function getBaseUrl() { return localStorage.getItem(LS_KEY) || ''; }
-
-  function setBaseUrl(url) {
-    if (url) localStorage.setItem(LS_KEY, url);
-    else     localStorage.removeItem(LS_KEY);
-    refreshUI();
-  }
-
-  /** Normalisasi input apapun jadi URL /exec yang valid */
-  function normalizeUrl(raw) {
-    let s = String(raw || '').trim().replace(/\s+/g, '');
-    if (!s) return '';
-
-    // prepend https:// kalau tidak ada scheme tapi kelihatan URL
-    if (!/^https?:\/\//i.test(s) && s.includes('.')) s = 'https://' + s;
-
-    // hanya ID deployment
-    if (!s.includes('/') && !s.includes('.')) {
-      return 'https://script.google.com/macros/s/' + s + '/exec';
+    function loadLinks() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return [...defaultLinks];
+      try {
+        const orderIds = JSON.parse(saved);
+        const ordered = orderIds
+          .map(id => defaultLinks.find(item => item.id === id))
+          .filter(Boolean);
+        // Tambahkan item baru jika ada yang belum masuk di storage
+        defaultLinks.forEach(item => {
+          if (!ordered.some(o => o.id === item.id)) ordered.push(item);
+        });
+        return ordered;
+      } catch {
+        return [...defaultLinks];
+      }
     }
 
-    // sudah berakhiran /exec (strip query/hash)
-    if (/\/exec(\?|#|$)/i.test(s)) return s.replace(/(\/exec)(\?.*)?(#.*)?$/i, '$1');
-
-    // /dev → /exec
-    if (/\/dev(\?|#|$)/i.test(s)) return s.replace(/\/dev(\?.*)?(#.*)?$/i, '/exec');
-
-    // ambil deployment ID dari URL apa pun
-    const m = s.match(/\/s\/([^\/?#]+)/);
-    if (m) return 'https://script.google.com/macros/s/' + m[1] + '/exec';
-
-    return s;
-  }
-
-  function buildLink(param) {
-    const base = getBaseUrl();
-    if (!base) return null;
-    if (!param) return base;
-    return base + (base.includes('?') ? '&' : '?') + 'page=' + encodeURIComponent(param);
-  }
-
-  /* ─── Toast ─── */
-  function showToast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
-  }
-
-  /* ─── Modal ─── */
-  function openSettings() {
-    inputUrl.value = getBaseUrl();
-    modal.hidden = false;
-    setTimeout(() => { inputUrl.focus(); inputUrl.select(); }, 60);
-  }
-  function closeSettings() { modal.hidden = true; }
-
-  /* ─── Render cards ─── */
-  function escapeHtml(s) {
-    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-
-  function renderCards() {
-    grid.innerHTML = '';
-    MENU.forEach((item, i) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'card';
-      btn.style.setProperty('--glow', item.color + '33');
-      btn.style.animationDelay = (i * 35) + 'ms';
-      btn.innerHTML =
-        '<div class="card-icon" style="background:' + item.color + '22;color:' + item.color +
-          ';box-shadow:inset 0 0 0 1px ' + item.color + '33">' + item.icon + '</div>' +
-        '<div class="card-title">' + escapeHtml(item.title) + '</div>' +
-        '<div class="card-sub">'   + escapeHtml(item.sub)   + '</div>';
-      btn.addEventListener('click', () => handleCardClick(item.param));
-      grid.appendChild(btn);
-    });
-  }
-
-  function handleCardClick(param) {
-    if (!getBaseUrl()) {
-      showToast('Atur URL deployment dulu');
-      openSettings();
-      return;
+    function saveOrder() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(links.map(l => l.id)));
     }
-    window.open(buildLink(param), '_blank', 'noopener');
-  }
 
-  /* ─── Refresh UI ─── */
-  function refreshUI() {
-    const url = getBaseUrl();
-    if (url) {
-      banner.hidden = true;
-      footerUrl.innerHTML = '🌐 <code>' + escapeHtml(url) + '</code>';
-    } else {
-      banner.hidden = false;
-      footerUrl.textContent = 'URL: belum diatur';
+    function render() {
+      const listEl = document.getElementById('portalList');
+      listEl.innerHTML = '';
+
+      links.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'portal-item';
+        div.draggable = isEditMode;
+        div.dataset.index = index;
+
+        div.innerHTML = `
+          <a href="${item.url}" class="portal-link">
+            <div class="icon">${item.icon}</div>
+            <div class="info">
+              <span class="title">${item.title}</span>
+              <span class="desc">${item.desc}</span>
+            </div>
+          </a>
+          <div class="controls">
+            <button class="btn-move" onclick="moveItem(${index}, -1)" ${index === 0 ? 'disabled' : ''} title="Naik">▲</button>
+            <button class="btn-move" onclick="moveItem(${index}, 1)" ${index === links.length - 1 ? 'disabled' : ''} title="Turun">▼</button>
+            <span class="drag-handle" title="Geser">⠿</span>
+          </div>
+        `;
+
+        if (isEditMode) {
+          addDragEvents(div);
+        }
+
+        listEl.appendChild(div);
+      });
     }
-  }
 
-  /* ─── Event bindings ─── */
-  $('btn-settings').addEventListener('click', openSettings);
-  $('btn-set-url').addEventListener('click', openSettings);
-  $('btn-close-modal').addEventListener('click', closeSettings);
-  modal.addEventListener('click', (e) => { if (e.target === modal) closeSettings(); });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !modal.hidden) closeSettings();
-  });
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      const btn = document.getElementById('toggleEdit');
+      const listEl = document.getElementById('portalList');
 
-  $('btn-save').addEventListener('click', () => {
-    const normalized = normalizeUrl(inputUrl.value);
-    if (!normalized) { showToast('URL tidak boleh kosong'); return; }
-    if (!/^https?:\/\//i.test(normalized)) { showToast('URL harus diawali https://'); return; }
-    setBaseUrl(normalized);
-    closeSettings();
-    showToast('URL tersimpan ✓');
-  });
+      btn.textContent = isEditMode ? 'Selesai' : 'Atur Urutan';
+      btn.classList.toggle('active', isEditMode);
+      listEl.classList.toggle('edit-mode', isEditMode);
+      render();
+    }
 
-  $('btn-clear').addEventListener('click', () => {
-    if (!confirm('Hapus URL tersimpan?')) return;
-    setBaseUrl('');
-    closeSettings();
-    showToast('URL dihapus');
-  });
+    function moveItem(index, direction) {
+      const newIndex = index + direction;
+      if (newIndex < 0 || newIndex >= links.length) return;
+      const [moved] = links.splice(index, 1);
+      links.splice(newIndex, 0, moved);
+      saveOrder();
+      render();
+    }
 
-  $('btn-open-test').addEventListener('click', () => {
-    const url = normalizeUrl(inputUrl.value);
-    if (!url) { showToast('Isi URL dulu'); return; }
-    window.open(url, '_blank', 'noopener');
-  });
+    function resetOrder() {
+      links = [...defaultLinks];
+      localStorage.removeItem(STORAGE_KEY);
+      render();
+    }
 
-  inputUrl.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') $('btn-save').click();
-  });
+    // Drag & Drop untuk Desktop
+    let dragStartIndex;
 
-  /* ─── Init ─── */
-  renderCards();
-  refreshUI();
-})();
-</script>
+    function addDragEvents(el) {
+      el.addEventListener('dragstart', function () {
+        dragStartIndex = +this.dataset.index;
+        this.classList.add('dragging');
+      });
+
+      el.addEventListener('dragover', function (e) {
+        e.preventDefault();
+      });
+
+      el.addEventListener('drop', function () {
+        const dragEndIndex = +this.dataset.index;
+        if (dragStartIndex !== dragEndIndex) {
+          const [moved] = links.splice(dragStartIndex, 1);
+          links.splice(dragEndIndex, 0, moved);
+          saveOrder();
+          render();
+        }
+      });
+
+      el.addEventListener('dragend', function () {
+        this.classList.remove('dragging');
+      });
+    }
+
+    render();
+  </script>
 </body>
 </html>
