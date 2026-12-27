@@ -69,8 +69,8 @@
 
     html += '<section class="front">' +
       '<h2 class="section">Kata Pengantar</h2>' +
-      '<p>Kitab ini memuat bank soal CBT Karetu. Setiap butir soal disusun dengan topik, kunci jawaban, dan ruang pembahasan.</p>' +
-      '<p>Soal dapat dibaca per mapel, atau digabung dari beberapa mapel menjadi satu kitab utuh melalui menu <a href="#/gabung">Gabung Mapel</a>.</p>' +
+      '<p>Aplikasi ini memuat bank soal CBT Karetu. Setiap butir soal disusun dengan topik, kunci jawaban, dan ruang pembahasan.</p>' +
+      '<p>Soal dapat dibaca per mapel, atau digabung dari beberapa mapel menjadi satu kumpulan soal utuh melalui menu <a href="#/gabung">Gabung Mapel</a>.</p>' +
       '<h2 class="section">Cara Membaca</h2>' +
       '<p><span class="badge">PG</span> pilihan ganda satu jawaban. <span class="badge">PG Kompleks</span> pilih semua jawaban benar. ' +
       '<span class="badge">Benar/Salah</span> tentukan benar atau salah tiap pernyataan. <span class="badge">Isian</span> dan <span class="badge">Uraian</span> memakai kunci jawaban.</p>' +
@@ -214,11 +214,11 @@
     var html = '<div class="pagehead">' +
       '<div class="crumbs"><a href="#/">Beranda</a> › Gabung Mapel</div>' +
       '<h1>Gabung Mapel</h1>' +
-      '<div class="empty-note">Centang beberapa mapel. Kitab gabungan akan menyusun semua soal terpilih menjadi satu buku.</div></div>';
+      '<div class="empty-note">Centang beberapa mapel. Hasil gabungan akan menyusun semua soal terpilih menjadi satu buku.</div></div>';
 
     html += '<div class="toolbar no-print">' +
-      '<input type="text" id="judul-gabung" value="Kitab Gabungan CBT Karetu" style="min-width:260px">' +
-      '<button class="btn" type="button" id="btn-buat">Buat Kitab Gabungan</button>' +
+      '<input type="text" id="judul-gabung" value="CBT Gabungan Karetu" style="min-width:260px">' +
+      '<button class="btn" type="button" id="btn-buat">Buat CBT Gabungan</button>' +
       '<button class="btn ghost" type="button" onclick="window.print()">🖨 Cetak / PDF</button>' +
       '</div>';
 
@@ -235,7 +235,7 @@
       var checks = document.querySelectorAll('#pilih-mapel input:checked');
       var terpilih = [];
       checks.forEach(function (c) { terpilih.push(c.value); });
-      var judul = (document.getElementById('judul-gabung').value || 'Kitab Gabungan').trim();
+      var judul = (document.getElementById('judul-gabung').value || 'CBT Gabungan').trim();
       var out = document.getElementById('hasil-gabung');
       if (terpilih.length === 0) {
         out.innerHTML = '<p class="empty-note">Pilih minimal satu mapel.</p>';
@@ -255,11 +255,11 @@
           renderSoalList(m.soal, 1) + '</section>';
       });
       out.innerHTML = '<div class="cover" style="margin-top:22px">' +
-        '<div class="kicker">Kitab Gabungan</div>' +
+        '<div class="kicker">CBT Gabungan</div>' +
         '<h1>' + esc(judul) + '</h1>' +
         '<p class="sub">' + terpilih.length + ' mapel · ' + total + ' butir soal</p>' +
         '<div class="rule"></div>' +
-        '<div class="meta">Disusun dari Kitab Soal CBT Karetu v' + esc(DATA.versi) + '</div>' +
+        '<div class="meta">Disusun dari CBT Karetu v' + esc(DATA.versi) + '</div>' +
         '</div>' +
         '<h2 class="section">Daftar Isi</h2><ul>' + toc + '</ul>' +
         sections;
@@ -270,7 +270,7 @@
   /* ---------- Router ---------- */
   function route() {
     var hash = location.hash || '#/';
-    if (!DATA) { app.innerHTML = '<p>Memuat kitab…</p>'; return; }
+    if (!DATA) { app.innerHTML = '<p>Memuat soal…</p>'; return; }
     if (hash.indexOf('#/mapel/') === 0) {
       viewMapel(decodeURIComponent(hash.slice('#/mapel/'.length)));
     } else if (hash === '#/mapel') {
@@ -283,15 +283,26 @@
     window.scrollTo(0, 0);
   }
 
-  fetch('data/kitab.json').then(function (r) {
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.json();
-  }).then(function (data) {
-    DATA = data;
-    document.title = data.judul + ' v' + data.versi;
-    window.addEventListener('hashchange', route);
-    route();
-  }).catch(function (err) {
-    app.innerHTML = '<p>Gagal memuat data kitab: ' + esc(err && err.message) + '</p>';
-  });
+  var DATA_URLS = [
+    'data/soal.json',
+    'https://bapranawa.github.io/cbt/data/soal.json'
+  ];
+  function loadData(i) {
+    if (i >= DATA_URLS.length) {
+      app.innerHTML = '<p>Gagal memuat data soal.</p>';
+      return;
+    }
+    fetch(DATA_URLS[i]).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (data) {
+      DATA = data;
+      document.title = data.judul + ' v' + data.versi;
+      window.addEventListener('hashchange', route);
+      route();
+    }).catch(function () {
+      loadData(i + 1);
+    });
+  }
+  loadData(0);
 })();

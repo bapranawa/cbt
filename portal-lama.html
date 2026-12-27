@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Ujian</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 20px 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .btn-mode {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-mode.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .portal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .portal-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .portal-item.dragging {
+      opacity: 0.5;
+      border: 1px dashed var(--primary);
+    }
+
+    .portal-link {
+      flex: 1;
+      padding: 16px;
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .portal-link:active {
+      opacity: 0.7;
+    }
+
+    .icon {
+      font-size: 1.4rem;
+      width: 36px;
+      height: 36px;
+      background: #eff6ff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .title {
+      font-weight: 600;
+      font-size: 1rem;
+      text-transform: capitalize;
+    }
+
+    .desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .controls {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding-right: 12px;
+    }
+
+    .edit-mode .controls {
+      display: flex;
+    }
+
+    .edit-mode .portal-link {
+      pointer-events: none;
+    }
+
+    .btn-move {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      width: 32px;
+      height: 32px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+    }
+
+    .btn-move:active {
+      background: var(--border);
+    }
+
+    .drag-handle {
+      cursor: grab;
+      padding: 4px;
+      color: var(--muted);
+      font-size: 1.1rem;
+      user-select: none;
+    }
+
+    .reset-wrap {
+      display: none;
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    .edit-mode + .reset-wrap {
+      display: block;
+    }
+
+    .btn-reset {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Portal Ujian</h1>
+      <button id="toggleEdit" class="btn-mode" onclick="toggleEditMode()">Atur Urutan</button>
+    </header>
+
+    <div id="portalList" class="portal-list"></div>
+
+    <div class="reset-wrap">
+      <button class="btn-reset" onclick="resetOrder()">Kembalikan urutan awal</button>
+    </div>
+  </div>
+
+  <script>
+    const defaultLinks = [
+      {
+        id: 'editor-soal',
+        title: 'Editor Soal',
+        desc: 'Buat dan kelola bank soal',
+        icon: '⚙️',
+        url: 'https://ujiankaretu.blogspot.com/2026/09/editor-soal.html'
+      },
+      {
+        id: 'panel-guru',
+        title: 'Panel Guru',
+        desc: 'Kontrol dan pemantauan ujian',
+        icon: '👨‍🏫',
+        url: 'https://ujiankaretu.blogspot.com/2026/09/panel-guru.html'
+      },
+      {
+        id: 'login',
+        title: 'Login Siswa',
+        desc: 'Halaman masuk pengerjaan ujian',
+        icon: '📝',
+        url: 'https://ujiankaretu.blogspot.com/2026/07/ujian-pg-i-u.html'
+      },
+      {
+        id: 'cek-nilai',
+        title: 'Cek Nilai',
+        desc: 'Pengumuman hasil nilai siswa',
+        icon: '🏆',
+        url: 'https://ujiankaretu.blogspot.com/2026/09/pengumuman-nilai.html'
+      },
+      {
+        id: 'analisis',
+        title: 'Analisis Jawaban Siswa',
+        desc: 'Rekap dan analisis butir jawaban',
+        icon: '📊',
+        url: 'https://ujiankaretu.blogspot.com/2026/11/analisis-jawaban.html'
+      },
+            {
+        id: 'soal-otomatis',
+        title: 'Buat Soal Otomatis',
+        desc: 'Susun soal ujian secara otomatis',
+        icon: '🤖',
+        url: 'https://ujiankaretu.blogspot.com/2026/12/buat-soal-otomatis.html'
+      }
+    ];
+
+    const STORAGE_KEY = 'portal_ujian_order_v2';
+    let links = loadLinks();
+    let isEditMode = false;
+
+    function loadLinks() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return [...defaultLinks];
+      try {
+        const orderIds = JSON.parse(saved);
+        const ordered = orderIds
+          .map(id => defaultLinks.find(item => item.id === id))
+          .filter(Boolean);
+        defaultLinks.forEach(item => {
+          if (!ordered.some(o => o.id === item.id)) ordered.push(item);
+        });
+        return ordered;
+      } catch {
+        return [...defaultLinks];
+      }
+    }
+
+    function saveOrder() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(links.map(l => l.id)));
+    }
+
+    function render() {
+      const listEl = document.getElementById('portalList');
+      listEl.innerHTML = '';
+
+      links.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'portal-item';
+        div.draggable = isEditMode;
+        div.dataset.index = index;
+
+        div.innerHTML = `
+          <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="portal-link">
+            <div class="icon">${item.icon}</div>
+            <div class="info">
+              <span class="title">${item.title}</span>
+              <span class="desc">${item.desc}</span>
+            </div>
+          </a>
+          <div class="controls">
+            <button class="btn-move" onclick="moveItem(${index}, -1)" ${index === 0 ? 'disabled' : ''} title="Naik">▲</button>
+            <button class="btn-move" onclick="moveItem(${index}, 1)" ${index === links.length - 1 ? 'disabled' : ''} title="Turun">▼</button>
+            <span class="drag-handle" title="Geser">⠿</span>
+          </div>
+        `;
+
+        if (isEditMode) {
+          addDragEvents(div);
+        }
+
+        listEl.appendChild(div);
+      });
+    }
+
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      const btn = document.getElementById('toggleEdit');
+      const listEl = document.getElementById('portalList');
+
+      btn.textContent = isEditMode ? 'Selesai' : 'Atur Urutan';
+      btn.classList.toggle('active', isEditMode);
+      listEl.classList.toggle('edit-mode', isEditMode);
+      render();
+    }
+
+    function moveItem(index, direction) {
+      const newIndex = index + direction;
+      if (newIndex < 0 || newIndex >= links.length) return;
+      const [moved] = links.splice(index, 1);
+      links.splice(newIndex, 0, moved);
+      saveOrder();
+      render();
+    }
+
+    function resetOrder() {
+      links = [...defaultLinks];
+      localStorage.removeItem(STORAGE_KEY);
+      render();
+    }
+
+    let dragStartIndex;
+
+    function addDragEvents(el) {
+      el.addEventListener('dragstart', function () {
+        dragStartIndex = +this.dataset.index;
+        this.classList.add('dragging');
+      });
+
+      el.addEventListener('dragover', function (e) {
+        e.preventDefault();
+      });
+
+      el.addEventListener('drop', function () {
+        const dragEndIndex = +this.dataset.index;
+        if (dragStartIndex !== dragEndIndex) {
+          const [moved] = links.splice(dragStartIndex, 1);
+          links.splice(dragEndIndex, 0, moved);
+          saveOrder();
+          render();
+        }
+      });
+
+      el.addEventListener('dragend', function () {
+        this.classList.remove('dragging');
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
