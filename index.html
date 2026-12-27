@@ -254,18 +254,16 @@
     let links = loadLinks();
     let isEditMode = false;
 
-    function loadLink() {
+    function loadLinks() {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (!saved) return [...defaultLinks];
       try {
-        const orderIDs = JSON.parse(saved);
-        const ordered = orderIDs
+        const orderIds = JSON.parse(saved);
+        const ordered = orderIds
           .map(id => defaultLinks.find(item => item.id === id))
           .filter(Boolean);
         defaultLinks.forEach(item => {
-          if (!ordered.some(o => o.id === item.id)) {
-            ordered.push(item);
-        }
+          if (!ordered.some(o => o.id === item.id)) ordered.push(item);
         });
         return ordered;
       } catch {
@@ -296,7 +294,7 @@
             </div>
           </a>
           <div class="controls">
-            <button class="btn-move" onclick="moveItem(${index}, -1)" ${index === 0 ? 'disabled' : ''} title="Naiak">▲</button>
+            <button class="btn-move" onclick="moveItem(${index}, -1)" ${index === 0 ? 'disabled' : ''} title="Naik">▲</button>
             <button class="btn-move" onclick="moveItem(${index}, 1)" ${index === links.length - 1 ? 'disabled' : ''} title="Turun">▼</button>
             <span class="drag-handle" title="Geser">⠿</span>
           </div>
